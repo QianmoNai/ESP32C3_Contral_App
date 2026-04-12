@@ -44,6 +44,16 @@ enum class InputMode {
     HEX,
 }
 
+enum class ControlCommand(
+    val label: String,
+    val byteValue: Byte,
+) {
+    START("启动", 0xA1.toByte()),
+    STOP("停止", 0xA2.toByte()),
+    RESTART("重启", 0xA3.toByte()),
+    SELF_CHECK("自检", 0xA4.toByte()),
+}
+
 class EspBleCentralManager(
     private val context: Context,
 ) {
@@ -149,6 +159,10 @@ class EspBleCentralManager(
             return
         }
         sendBytes(bytes, "十六进制")
+    }
+
+    fun sendCommand(command: ControlCommand) {
+        sendBytes(byteArrayOf(command.byteValue), "${command.label}指令")
     }
 
     @SuppressLint("MissingPermission")
