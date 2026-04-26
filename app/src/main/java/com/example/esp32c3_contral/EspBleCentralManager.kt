@@ -31,7 +31,7 @@ data class BleUiState(
     val canWrite: Boolean = false,
     val deviceLabel: String = "未连接设备",
     val connectionState: String = "空闲",
-    val lastStatusNotification: String = "暂未收到通知",
+    val lastStatusNotification: String = "未自检",
     val lastWriteSummary: String = "尚未发送数据",
     val message: String = "准备就绪",
 ) {

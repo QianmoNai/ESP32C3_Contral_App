@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.esp32c3_contral.ui.theme.ESP32C3_contralTheme
@@ -251,7 +252,7 @@ private fun HomeDashboard(
     val actions = listOf(
         HomeAction("启动", "发送 A1", ControlCommand.START, Color(0xFF2E7D32), Color.White),
         HomeAction("停止", "发送 A2", ControlCommand.STOP, Color(0xFFC62828), Color.White),
-        HomeAction("重启", "发送 A3", ControlCommand.RESTART, Color(0xFFF9A825), Color(0xFF2F2300)),
+        HomeAction("重启", "发送 A3", ControlCommand.RESTART, Color(0xFFF9A825), Color.White),
         HomeAction("自检", "发送 A4", ControlCommand.SELF_CHECK, Color(0xFF0277BD), Color.White),
     )
 
@@ -310,13 +311,16 @@ private fun HomeDashboard(
         }
 
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             )
         ) {
             Column(
-                modifier = Modifier.padding(18.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
@@ -674,4 +678,60 @@ private fun hasAllPermissions(context: Context, permissions: List<String>): Bool
 private fun isBluetoothEnabled(context: Context): Boolean {
     val manager = context.getSystemService(BluetoothManager::class.java)
     return manager?.adapter?.isEnabled == true
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun HomeDashboardPreview() {
+    ESP32C3_contralTheme {
+        HomeDashboard(
+            uiState = BleUiState(
+                isConnected = true,
+                canWrite = true,
+                deviceLabel = "ESP-C3-ESPNOW (00:11:22:33:44:55)",
+                connectionState = "已就绪",
+                lastStatusNotification = "未自检",
+                lastWriteSummary = "启动指令 A1",
+                message = "通知已开启，可以发送数据。"
+            ),
+            permissionsGranted = true,
+            bluetoothEnabled = true,
+            permissionStateText = "",
+            onRequestPermissions = {},
+            onEnableBluetooth = {},
+            onConnect = {},
+            onDisconnect = {},
+            onSendCommand = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun SettingsScreenPreview() {
+    ESP32C3_contralTheme {
+        SettingsScreen(
+            uiState = BleUiState(
+                isConnected = true,
+                canWrite = true,
+                deviceLabel = "ESP-C3-ESPNOW (00:11:22:33:44:55)",
+                connectionState = "已连接",
+                lastStatusNotification = "未自检",
+                lastWriteSummary = "尚未发送数据",
+                message = "准备就绪"
+            ),
+            payloadInput = "01 02 FF",
+            onPayloadInputChange = {},
+            inputMode = InputMode.HEX,
+            onInputModeChange = {},
+            permissionStateText = "",
+            permissionsGranted = true,
+            bluetoothEnabled = true,
+            onRequestPermissions = {},
+            onEnableBluetooth = {},
+            onScan = {},
+            onDisconnect = {},
+            onSend = {}
+        )
+    }
 }
