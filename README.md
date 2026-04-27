@@ -1,16 +1,17 @@
 # ESP32C3_contral
 
-ESP32C3_contral is an Android control panel for an ESP32-C3 BLE device. The app is named `叶菜处理机` and is designed for controlling a leafy vegetable cleaning and packaging machine from a phone or tablet.
+`ESP32C3_contral` 是一个用于连接 ESP32-C3 BLE 设备的 Android 控制面板应用。应用名称为 `叶菜处理机`，主要用于通过手机或平板控制叶菜洁净化处理包装机。
 
-## Features
+## 功能特点
 
-- Scan for and connect to the target BLE device named `ESP-C3-ESPNOW`.
-- Show connection, notification, and recent write status in the main dashboard.
-- Send quick control commands for start, stop, restart, and self-check.
-- Send custom payloads in UTF-8 text mode or raw hexadecimal mode.
-- Request required Bluetooth permissions and prompt the user to enable Bluetooth.
+- 扫描并连接目标 BLE 设备 `ESP-C3-ESPNOW`。
+- 在主页显示连接状态、通知回传和最近一次写入结果。
+- 提供启动、停止、重启、自检四个快捷控制按钮。
+- 支持手动发送 UTF-8 文本数据。
+- 支持手动发送原始十六进制字节数据。
+- 自动处理蓝牙权限申请和蓝牙开启提示。
 
-## Tech Stack
+## 技术栈
 
 - Kotlin
 - Jetpack Compose
@@ -18,62 +19,76 @@ ESP32C3_contral is an Android control panel for an ESP32-C3 BLE device. The app 
 - Android Gradle Plugin 9.1.0
 - Kotlin Compose plugin 2.2.10
 
-## Requirements
+## 环境要求
 
-- Android Studio with a recent Android SDK installation
-- JDK 11 or newer
-- Android device with BLE support
-- Target ESP32-C3 BLE peripheral advertising as `ESP-C3-ESPNOW`
+- Android Studio
+- JDK 11 或更高版本
+- 支持 BLE 的 Android 设备
+- 广播名称为 `ESP-C3-ESPNOW` 的 ESP32-C3 BLE 外设
 
-The app currently uses `minSdk = 36`, `targetSdk = 36`, and `compileSdk = 36.1`.
+当前项目配置：
 
-## Build
+| 配置项 | 版本 |
+| --- | --- |
+| `minSdk` | 36 |
+| `targetSdk` | 36 |
+| `compileSdk` | 36.1 |
 
-Open this repository in Android Studio and let Gradle sync the project.
+## 构建方式
 
-You can also build from the command line:
+使用 Android Studio 打开本仓库，等待 Gradle 同步完成后即可运行。
+
+也可以在命令行执行：
 
 ```powershell
 .\gradlew.bat assembleDebug
 ```
 
-Install the debug APK from:
+调试包生成位置：
 
 ```text
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## BLE Protocol
+## BLE 协议说明
 
-The app looks for the following BLE service and characteristics:
+应用会查找以下 BLE 服务和特征：
 
-| Item | UUID |
+| 项目 | UUID |
 | --- | --- |
-| Service | `01001050-4a72-65b0-8a45-10817a6bee24` |
-| Status notification characteristic | `02001050-4a72-65b0-8a45-10817a6bee24` |
-| Write characteristic | `03001050-4a72-65b0-8a45-10817a6bee24` |
-| CCCD descriptor | `00002902-0000-1000-8000-00805f9b34fb` |
+| 服务 UUID | `01001050-4a72-65b0-8a45-10817a6bee24` |
+| 状态通知特征 | `02001050-4a72-65b0-8a45-10817a6bee24` |
+| 写入特征 | `03001050-4a72-65b0-8a45-10817a6bee24` |
+| CCCD 描述符 | `00002902-0000-1000-8000-00805f9b34fb` |
 
-Quick command bytes:
+快捷控制指令：
 
-| Action | Byte |
+| 操作 | 发送字节 |
 | --- | --- |
-| Start | `A1` |
-| Stop | `A2` |
-| Restart | `A3` |
-| Self-check | `A4` |
+| 启动 | `A1` |
+| 停止 | `A2` |
+| 重启 | `A3` |
+| 自检 | `A4` |
 
-## Project Structure
+## 项目结构
 
 ```text
 app/src/main/java/com/example/esp32c3_contral/
-  MainActivity.kt             Compose UI and screen flow
-  EspBleCentralManager.kt     BLE scanning, connection, notification, and write logic
-  ui/theme/                   Compose theme files
+  MainActivity.kt             Compose 界面和页面流程
+  EspBleCentralManager.kt     BLE 扫描、连接、通知订阅和写入逻辑
+  ui/theme/                   Compose 主题文件
 ```
 
-## Notes
+## 使用说明
 
-- `local.properties`, Gradle caches, IDE files, generated build outputs, ZIP archives, and the local Arduino project folder are intentionally ignored by Git.
-- Bluetooth permissions are requested at runtime before scanning.
-- Hex mode accepts values such as `01 02 FF`, `0102FF`, or `0x01 0x02 0xFF`.
+1. 打开应用后，先授予蓝牙相关权限。
+2. 确认手机或平板蓝牙已开启。
+3. 点击 `扫描并连接`，应用会查找 `ESP-C3-ESPNOW` 设备。
+4. 连接成功并完成服务发现后，可以使用主页快捷按钮发送控制指令。
+5. 如需调试，可进入设置页手动发送文本或十六进制数据。
+
+## 备注
+
+- `local.properties`、Gradle 缓存、IDE 配置、构建产物、ZIP 压缩包和本地 Arduino 项目目录不会提交到 Git。
+- 十六进制输入支持 `01 02 FF`、`0102FF` 或 `0x01 0x02 0xFF` 等格式。
+- 如果扫描不到设备，请确认 ESP32-C3 正在广播目标名称或目标服务 UUID。
