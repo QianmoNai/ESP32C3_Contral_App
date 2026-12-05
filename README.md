@@ -1,94 +1,126 @@
-# ESP32C3_contral
+**English** | [简体中文](README.zh-CN.md)
 
-`ESP32C3_contral` 是一个用于连接 ESP32-C3 BLE 设备的 Android 控制面板应用。应用名称为 `叶菜处理机`，主要用于通过手机或平板控制叶菜洁净化处理包装机。
+> This file is the GitHub landing page. The same overview in Chinese is [README.zh-CN.md](README.zh-CN.md).
 
-## 功能特点
+# ESP32C3_Contral_App
 
-- 扫描并连接目标 BLE 设备 `ESP-C3-ESPNOW`。
-- 在主页显示连接状态、通知回传和最近一次写入结果。
-- 提供启动、停止、重启、自检四个快捷控制按钮。
-- 支持手动发送 UTF-8 文本数据。
-- 支持手动发送原始十六进制字节数据。
-- 自动处理蓝牙权限申请和蓝牙开启提示。
+`ESP32C3_contral` is an Android BLE control panel. The launcher name is `叶菜处理机`. It is used from a phone or tablet to operate a leafy-vegetable cleaning and packaging machine.
 
-## 技术栈
+The GitHub repository is `ESP32C3_Contral_App`. The spelling **Contral** is the name used in the repository, the Gradle project `ESP32C3_contral`, and the application id `com.example.esp32c3_contral`. The home screen title is `叶菜洁净化处理包装机控制面板`. In-app labels are Chinese.
+
+## Features
+
+- Scan for and connect to the BLE peripheral named `ESP-C3-ESPNOW`. An advertisement that includes the service UUID below is also accepted.
+- Show connection state, the latest notification, and the latest write result on the home screen.
+- Four shortcut controls: start, stop, restart, and self-check.
+- Send a manual UTF-8 text payload from the settings screen.
+- Send raw hexadecimal bytes from the settings screen.
+- Request Bluetooth permissions and prompt to turn Bluetooth on. Those prompts are buttons; the app does not open them by itself at launch.
+
+## Tech stack
 
 - Kotlin
 - Jetpack Compose
 - Material 3
 - Android Gradle Plugin 9.1.0
 - Kotlin Compose plugin 2.2.10
+- Gradle 9.3.1 (wrapper)
 
-## 环境要求
+## Requirements
 
 - Android Studio
-- JDK 11 或更高版本
-- 支持 BLE 的 Android 设备
-- 广播名称为 `ESP-C3-ESPNOW` 的 ESP32-C3 BLE 外设
+- JDK 11 or newer (the app module compiles as Java 11)
+- An Android device with BLE. `minSdk` is 36, so older Android releases cannot install this app
+- An ESP32-C3 BLE peripheral advertising the name `ESP-C3-ESPNOW` or the service UUID below
 
-当前项目配置：
+Current project settings:
 
-| 配置项 | 版本 |
+| Setting | Value |
 | --- | --- |
+| `applicationId` | `com.example.esp32c3_contral` |
+| `versionName` | `1.0` |
+| `versionCode` | `1` |
 | `minSdk` | 36 |
 | `targetSdk` | 36 |
 | `compileSdk` | 36.1 |
 
-## 构建方式
+On devices that can install the app, the runtime permissions are `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT`. The manifest requires the `android.hardware.bluetooth_le` feature. The app does not ask for a pairing passkey.
 
-使用 Android Studio 打开本仓库，等待 Gradle 同步完成后即可运行。
+## Build
 
-也可以在命令行执行：
+Open this repository in Android Studio, wait for Gradle sync, and run the app.
+
+From a command line, at the repository root:
+
+Windows:
 
 ```powershell
 .\gradlew.bat assembleDebug
 ```
 
-调试包生成位置：
+Linux or macOS:
+
+```bash
+./gradlew assembleDebug
+```
+
+The debug APK is written to:
 
 ```text
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## BLE 协议说明
+## BLE protocol
 
-应用会查找以下 BLE 服务和特征：
+The app is a BLE central. It looks for this service and these characteristics:
 
-| 项目 | UUID |
+| Item | UUID |
 | --- | --- |
-| 服务 UUID | `01001050-4a72-65b0-8a45-10817a6bee24` |
-| 状态通知特征 | `02001050-4a72-65b0-8a45-10817a6bee24` |
-| 写入特征 | `03001050-4a72-65b0-8a45-10817a6bee24` |
-| CCCD 描述符 | `00002902-0000-1000-8000-00805f9b34fb` |
+| Service | `01001050-4a72-65b0-8a45-10817a6bee24` |
+| Status notification characteristic | `02001050-4a72-65b0-8a45-10817a6bee24` |
+| Write characteristic | `03001050-4a72-65b0-8a45-10817a6bee24` |
+| CCCD descriptor | `00002902-0000-1000-8000-00805f9b34fb` |
 
-快捷控制指令：
+After the service is found, the app enables notifications by writing the CCCD. Shortcut buttons and manual send stay disabled until that write succeeds and the home or settings status says the device is ready. Payloads are written with Write Without Response. Notification bytes are shown as UTF-8 text. This repository does not define a fixed status-string format; the app displays the text the peripheral sends.
 
-| 操作 | 发送字节 |
-| --- | --- |
-| 启动 | `A1` |
-| 停止 | `A2` |
-| 重启 | `A3` |
-| 自检 | `A4` |
+Quick commands are a single byte:
 
-## 项目结构
+| Action | Byte | In-app label |
+| --- | --- | --- |
+| Start | `A1` | 启动 |
+| Stop | `A2` | 停止 |
+| Restart | `A3` | 重启 |
+| Self-check | `A4` | 自检 |
+
+## Screens
+
+**Home (`主页`)** shows a status badge, the machine title, the device label (`name (address)`), connection state, notification text, the last write, and the system message. It has `扫描并连接` and `断开连接`, plus the four command buttons.
+
+**Settings (`设置`)** repeats permission, Bluetooth, and connection controls, and adds manual send. Text mode is the default. The input starts as `hello`. Text is encoded as UTF-8, so the character `1` is the byte `0x31`, not the value 1. Hex mode sends the raw bytes.
+
+## Project structure
 
 ```text
 app/src/main/java/com/example/esp32c3_contral/
-  MainActivity.kt             Compose 界面和页面流程
-  EspBleCentralManager.kt     BLE 扫描、连接、通知订阅和写入逻辑
-  ui/theme/                   Compose 主题文件
+  MainActivity.kt             Compose UI and screen flow
+  EspBleCentralManager.kt     BLE scan, connect, notify, and write
+  ui/theme/                   Compose theme files
 ```
 
-## 使用说明
+## How to use
 
-1. 打开应用后，先授予蓝牙相关权限。
-2. 确认手机或平板蓝牙已开启。
-3. 点击 `扫描并连接`，应用会查找 `ESP-C3-ESPNOW` 设备。
-4. 连接成功并完成服务发现后，可以使用主页快捷按钮发送控制指令。
-5. 如需调试，可进入设置页手动发送文本或十六进制数据。
+1. Open the app and grant the Bluetooth permissions with `申请权限`.
+2. Turn Bluetooth on if it is off. The screen offers `开启蓝牙` until the adapter is enabled.
+3. Tap `扫描并连接`. The app looks for a device named `ESP-C3-ESPNOW`, or for the service UUID above.
+4. When notifications are on and the app reports that it can send, use the home shortcut buttons.
+5. For debugging, open `设置` and send text or hexadecimal data.
 
-## 备注
+## Notes
 
-- `local.properties`、Gradle 缓存、IDE 配置、构建产物、ZIP 压缩包和本地 Arduino 项目目录不会提交到 Git。
-- 十六进制输入支持 `01 02 FF`、`0102FF` 或 `0x01 0x02 0xFF` 等格式。
-- 如果扫描不到设备，请确认 ESP32-C3 正在广播目标名称或目标服务 UUID。
+- `local.properties`, Gradle caches, IDE files, build outputs, ZIP archives, and a local `arduino project` directory are gitignored. They are not part of this repository.
+- Hex input accepts `01 02 FF`, `0102FF`, `0x01 0x02 0xFF`, and comma-separated values such as `01,02,FF`. Spaces, commas, and `0x` prefixes are removed. What remains must be an even number of hexadecimal digits and at least one byte. Blank text is rejected in text mode.
+- If the scan finds nothing, confirm the ESP32-C3 is advertising the target name or the target service UUID.
+
+---
+
+[English](README.md) · [简体中文](README.zh-CN.md)
